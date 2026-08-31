@@ -30,6 +30,10 @@ public class ComplaintPriorityEngine {
     public long calculateScore(Complaint complaint) {
         long ageInHours = Duration.between(complaint.getCreatedAt(), LocalDateTime.now()).toHours();
         long statusBoost = complaint.getStatus() == ComplaintStatus.ESCALATED ? 50 : 0;
-        return complaint.getSeverity() * 10L + complaint.getSupportCount() * 3L + ageInHours + statusBoost;
+        long aiBoost = 0;
+        if (complaint.getAiSeverity() != null && complaint.getAiConfidence() != null) {
+            aiBoost = (long) (complaint.getAiSeverity() * (complaint.getAiConfidence() / 20.0));
+        }
+        return complaint.getSeverity() * 10L + aiBoost + complaint.getSupportCount() * 3L + ageInHours + statusBoost;
     }
 }

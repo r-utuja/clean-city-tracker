@@ -7,6 +7,7 @@ import ComplaintDetailsPage from '../pages/ComplaintDetailsPage.jsx';
 import ManagerDashboard from '../pages/ManagerDashboard.jsx';
 import AssignTeamPage from '../pages/AssignTeamPage.jsx';
 import RouteOptimizationPage from '../pages/RouteOptimizationPage.jsx';
+import AnalyticsDashboard from '../pages/AnalyticsDashboard.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import useAuth from '../hooks/useAuth.js';
 
@@ -57,6 +58,11 @@ export default function AppRoutes() {
       <Route 
         path="/assign" 
         element={<ProtectedRoute role="MANAGER"><AssignTeamPage /></ProtectedRoute>} 
+      />
+      
+      <Route 
+        path="/analytics" 
+        element={<ProtectedRoute><AnalyticsDashboard /></ProtectedRoute>} 
       />
       
       <Route path="*" element={<Navigate to="/" replace />} />

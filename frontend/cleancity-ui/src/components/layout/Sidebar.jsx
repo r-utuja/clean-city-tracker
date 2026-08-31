@@ -1,4 +1,4 @@
-import { ClipboardList, Map, PlusCircle, Route, ShieldCheck, Users, UserPlus } from 'lucide-react';
+import { ClipboardList, Map, PlusCircle, ShieldCheck, Users, UserPlus, BarChart3 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import useAuth from '../../hooks/useAuth.js';
 
@@ -13,10 +13,12 @@ export default function Sidebar() {
   } else if (user.role === 'CITIZEN') {
     links.push({ to: '/citizen', label: 'My Complaints', icon: Users });
     links.push({ to: '/report', label: 'Report Issue', icon: PlusCircle });
+    links.push({ to: '/analytics', label: 'Analytics', icon: BarChart3 });
   } else if (user.role === 'MANAGER') {
     links.push({ to: '/manager', label: 'Operations', icon: ShieldCheck });
     links.push({ to: '/assign', label: 'Assign Team', icon: ClipboardList });
     links.push({ to: '/routes', label: 'Operations Map', icon: Map });
+    links.push({ to: '/analytics', label: 'Dashboard Stats', icon: BarChart3 });
   }
 
   return (

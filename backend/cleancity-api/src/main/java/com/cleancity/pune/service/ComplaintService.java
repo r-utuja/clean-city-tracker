@@ -21,6 +21,8 @@ import com.cleancity.pune.enums.TeamStatus;
 import com.cleancity.pune.repository.AssignmentRepository;
 import com.cleancity.pune.repository.CleanupTeamRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import com.cleancity.pune.dto.response.ImageAnalysisResponse;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -45,6 +47,7 @@ public class ComplaintService {
     private final ComplaintLookupCache lookupCache;
     private final AssignmentRepository assignmentRepository;
     private final CleanupTeamRepository cleanupTeamRepository;
+    private final ImageAnalysisService imageAnalysisService;
 
     public ComplaintService(
             ComplaintRepository complaintRepository,
@@ -55,7 +58,8 @@ public class ComplaintService {
             ComplaintSortingService sortingService,
             ComplaintLookupCache lookupCache,
             AssignmentRepository assignmentRepository,
-            CleanupTeamRepository cleanupTeamRepository
+            CleanupTeamRepository cleanupTeamRepository,
+            ImageAnalysisService imageAnalysisService
     ) {
         this.complaintRepository = complaintRepository;
         this.userRepository = userRepository;
@@ -66,9 +70,10 @@ public class ComplaintService {
         this.lookupCache = lookupCache;
         this.assignmentRepository = assignmentRepository;
         this.cleanupTeamRepository = cleanupTeamRepository;
+        this.imageAnalysisService = imageAnalysisService;
     }
 
-    public Complaint create(CreateComplaintRequest request) {
+    public Complaint create(CreateComplaintRequest request, MultipartFile image) {
         User user = userRepository.findById(request.userId())
                 .orElseGet(() -> userRepository.findById(1L)
                         .orElseThrow(() -> new ResourceNotFoundException("Default citizen user (ID 1) not found in database")));
@@ -82,6 +87,29 @@ public class ComplaintService {
         complaint.setIssueType(request.issueType());
         complaint.setSeverity(request.severity());
         complaint.setDescription(request.description());
+
+        complaint.setLatitude(request.latitude() != null ? request.latitude() : location.getLatitude());
+        complaint.setLongitude(request.longitude() != null ? request.longitude() : location.getLongitude());
+
+        if (image != null && !image.isEmpty()) {
+            try {
+                String savedPath = imageAnalysisService.saveImage(image);
+                complaint.setImagePath(savedPath);
+
+                ImageAnalysisResponse aiResult = imageAnalysisService.analyze(image);
+                if (aiResult.aiSeverity() > 0) {
+                    complaint.setAiSeverity(aiResult.aiSeverity());
+                    complaint.setAiConfidence(aiResult.confidence());
+                    complaint.setAiCategory(aiResult.category());
+
+                    int finalSeverity = (int) Math.ceil((request.severity() + aiResult.aiSeverity()) / 2.0);
+                    complaint.setSeverity(Math.max(1, Math.min(5, finalSeverity)));
+                }
+            } catch (Exception e) {
+                // fallback to user severity
+            }
+        }
+
         Complaint saved = complaintRepository.save(complaint);
         statusHistoryService.record(saved, null, ComplaintStatus.PENDING, user);
         lookupCache.put(saved);

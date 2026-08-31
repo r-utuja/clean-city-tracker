@@ -1,11 +1,27 @@
+# Backend
 backend/cleancity-api/target/
+backend/cleancity-api/uploads/
+*.jar
+
+# Frontend
 frontend/cleancity-ui/node_modules/
 frontend/cleancity-ui/dist/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
+# ML Service / Python
+ml-service/__pycache__/
+ml-service/venv/
+ml-service/env/
+ml-service/.pytest_cache/
+*.pyc
+
+# IDE & OS
 .idea/
 .vscode/
 *.iml
-
 *.log
 .DS_Store
 Thumbs.db

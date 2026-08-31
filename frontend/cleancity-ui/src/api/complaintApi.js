@@ -1,4 +1,4 @@
-import { apiRequest } from './client.js';
+import { apiRequest, multipartRequest } from './client.js';
 import { getOfflineComplaints, addOfflineComplaint, updateOfflineComplaintStatus } from '../utils/offlineStore.js';
 
 export const complaintApi = {
@@ -38,12 +38,33 @@ export const complaintApi = {
     }
   },
 
-  create: async (payload) => {
+  create: async (payload, imageFile = null) => {
     try {
-      return await apiRequest('/complaints', { method: 'POST', body: JSON.stringify(payload) });
+      const formData = new FormData();
+      formData.append('complaint', JSON.stringify(payload));
+      if (imageFile) {
+        formData.append('image', imageFile);
+      }
+      return await multipartRequest('/complaints', formData);
     } catch (err) {
       console.warn('Backend post failed, adding to offline complaints:', err.message);
-      return addOfflineComplaint(payload);
+      let mockImagePath = null;
+      if (imageFile) {
+        // Safe check for offline object URLs
+        try {
+          mockImagePath = URL.createObjectURL(imageFile);
+        } catch (e) {}
+      }
+      
+      // Map properties to match what addOfflineComplaint and ComplaintResponse expect
+      const offlinePayload = {
+        ...payload,
+        imagePath: mockImagePath,
+        aiSeverity: imageFile ? 4 : null,
+        aiConfidence: imageFile ? 87.5 : null,
+        aiCategory: imageFile ? 'Litter / Scattered Waste (Offline Mock)' : null
+      };
+      return addOfflineComplaint(offlinePayload);
     }
   },
 

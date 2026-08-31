@@ -7,8 +7,10 @@ import com.cleancity.pune.entity.StatusHistory;
 import com.cleancity.pune.enums.ComplaintStatus;
 import com.cleancity.pune.service.ComplaintService;
 import com.cleancity.pune.service.StatusHistoryService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -17,15 +19,25 @@ import java.util.List;
 public class ComplaintController {
     private final ComplaintService complaintService;
     private final StatusHistoryService statusHistoryService;
+    private final ObjectMapper objectMapper;
 
-    public ComplaintController(ComplaintService complaintService, StatusHistoryService statusHistoryService) {
+    public ComplaintController(
+            ComplaintService complaintService,
+            StatusHistoryService statusHistoryService,
+            ObjectMapper objectMapper
+    ) {
         this.complaintService = complaintService;
         this.statusHistoryService = statusHistoryService;
+        this.objectMapper = objectMapper;
     }
 
-    @PostMapping
-    public ComplaintResponse create(@Valid @RequestBody CreateComplaintRequest request) {
-        return ComplaintResponse.from(complaintService.create(request));
+    @PostMapping(consumes = "multipart/form-data")
+    public ComplaintResponse create(
+            @RequestPart("complaint") String complaintJson,
+            @RequestPart(value = "image", required = false) MultipartFile image
+    ) throws Exception {
+        CreateComplaintRequest request = objectMapper.readValue(complaintJson, CreateComplaintRequest.class);
+        return ComplaintResponse.from(complaintService.create(request, image));
     }
 
     @GetMapping

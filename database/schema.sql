@@ -1,3 +1,4 @@
+DROP DATABASE IF EXISTS cleancity_pune;
 CREATE DATABASE IF NOT EXISTS cleancity_pune;
 USE cleancity_pune;
 
@@ -46,6 +47,12 @@ CREATE TABLE complaints (
   description VARCHAR(1000) NOT NULL,
   status ENUM('PENDING', 'ASSIGNED', 'IN_PROGRESS', 'RESOLVED', 'ESCALATED') NOT NULL DEFAULT 'PENDING',
   support_count INT NOT NULL DEFAULT 0,
+  image_path VARCHAR(500),
+  ai_severity INT,
+  ai_confidence DOUBLE,
+  ai_category VARCHAR(120),
+  latitude DOUBLE,
+  longitude DOUBLE,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_complaints_user FOREIGN KEY (user_id) REFERENCES users(id),

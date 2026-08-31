@@ -1,8 +1,8 @@
 USE cleancity_pune;
 
 INSERT INTO users (id, name, email, password, role, phone) VALUES
-  (1, 'Aarav Patil', 'citizen@pune.in', 'password', 'CITIZEN', '9000000001'),
-  (2, 'Meera Joshi', 'manager@pune.gov', 'password', 'MANAGER', '9000000002');
+  (1, 'Aarav Patil', 'citizen@pune.in', '$2a$10$fHtqrwYpQB6RYgiVj8Hemuy5wjqkgPmo3h/1J3G/UdTDFysJmZr0u', 'CITIZEN', '9000000001'),
+  (2, 'Meera Joshi', 'manager@pune.gov', '$2a$10$fHtqrwYpQB6RYgiVj8Hemuy5wjqkgPmo3h/1J3G/UdTDFysJmZr0u', 'MANAGER', '9000000002');
 
 INSERT INTO wards (id, name, zone) VALUES
   (1, 'Shivajinagar-Ghole Road', 'Central'),

@@ -12,6 +12,8 @@ public record CreateComplaintRequest(
         @NotNull Long locationId,
         @NotNull IssueType issueType,
         @Min(1) @Max(5) int severity,
-        @NotBlank String description
+        @NotBlank String description,
+        Double latitude,
+        Double longitude
 ) {
 }

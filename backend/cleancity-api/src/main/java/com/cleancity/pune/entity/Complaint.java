@@ -27,6 +27,13 @@ public class Complaint {
     @JoinColumn(name = "location_id")
     private Location location;
 
+    private Double latitude;
+    private Double longitude;
+    private String imagePath;
+    private Integer aiSeverity;
+    private Double aiConfidence;
+    private String aiCategory;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private IssueType issueType;
@@ -68,4 +75,17 @@ public class Complaint {
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
+    public String getImagePath() { return imagePath; }
+    public void setImagePath(String imagePath) { this.imagePath = imagePath; }
+    public Integer getAiSeverity() { return aiSeverity; }
+    public void setAiSeverity(Integer aiSeverity) { this.aiSeverity = aiSeverity; }
+    public Double getAiConfidence() { return aiConfidence; }
+    public void setAiConfidence(Double aiConfidence) { this.aiConfidence = aiConfidence; }
+    public String getAiCategory() { return aiCategory; }
+    public void setAiCategory(String aiCategory) { this.aiCategory = aiCategory; }
 }

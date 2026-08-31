@@ -6,8 +6,8 @@ import PageHeader from '../components/layout/PageHeader.jsx';
 export default function ReportComplaintPage() {
   const [created, setCreated] = useState(null);
 
-  async function createComplaint(payload) {
-    setCreated(await complaintApi.create(payload));
+  async function createComplaint(payload, imageFile) {
+    setCreated(await complaintApi.create(payload, imageFile));
   }
 
   return (

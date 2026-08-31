@@ -181,27 +181,69 @@ export default function ComplaintDetailsPage() {
               <SeverityBadge severity={complaint.severity} />
               <StatusBadge status={complaint.status} />
             </div>
-            <span style={{ fontSize: '12px', color: '#64748b', fontWeight: '600' }}>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '600' }}>
               Reported by: <strong>{complaint.citizenName}</strong>
             </span>
           </div>
           
-          <h2 style={{ fontSize: '20px', color: '#1e293b', margin: 0 }}>
+          <h2 style={{ fontSize: '20px', color: 'var(--text-main)', margin: 0 }}>
             {complaint.issueType.replaceAll('_', ' ')}
           </h2>
           
-          <p style={{ color: '#475569', fontSize: '14px', lineHeight: '1.6', margin: 0 }}>
+          <p style={{ color: 'var(--text-main)', fontSize: '14px', lineHeight: '1.6', margin: 0 }}>
             {complaint.description}
           </p>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #e2e8f0', paddingTop: '16px', fontSize: '13px', color: '#64748b' }}>
+          {complaint.imageUrl && (
+            <div style={{ marginTop: '8px' }}>
+              <img 
+                src={complaint.imageUrl.startsWith('blob:') ? complaint.imageUrl : `http://localhost:8080${complaint.imageUrl}`} 
+                alt="Complaint evidence"
+                style={{ width: '100%', maxWidth: '500px', maxHeight: '320px', borderRadius: 'var(--radius-md)', objectFit: 'cover', border: '1px solid var(--border-color)' }}
+              />
+            </div>
+          )}
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-color)', paddingTop: '16px', fontSize: '13px', color: 'var(--text-muted)' }}>
             <span>
               Ward: <strong>{complaint.wardName}</strong> · Location: <strong>{complaint.locationName}</strong>
             </span>
-            <span style={{ background: '#f1f5f9', padding: '4px 10px', borderRadius: '12px', fontWeight: '700' }}>
+            <span style={{ background: 'var(--bg-app)', padding: '4px 10px', borderRadius: '12px', fontWeight: '700', color: 'var(--text-main)', border: '1px solid var(--border-color)' }}>
               {complaint.supportCount} citizens support this
             </span>
           </div>
+        </section>
+
+        {/* AI Smart Verification Card */}
+        {complaint.aiSeverity !== null && complaint.aiSeverity > 0 && (
+          <section className="panel" style={{ borderLeft: '4px solid var(--accent)', display: 'grid', gap: '16px' }}>
+            <h3 style={{ margin: 0, fontSize: '12px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.5px' }}>
+              AI Smart Verification Results
+            </h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', alignItems: 'center' }}>
+              <div>
+                <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '4px' }}>Detected Issue Category</div>
+                <strong style={{ fontSize: '16px', color: 'var(--accent)' }}>{complaint.aiCategory || 'Verified'}</strong>
+              </div>
+              <div>
+                <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '4px' }}>AI Confidence Rating</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ flex: 1, background: 'var(--bg-app)', height: '8px', borderRadius: '4px', overflow: 'hidden', border: '1px solid var(--border-color)' }}>
+                    <div style={{ height: '100%', background: 'var(--accent)', width: `${complaint.aiConfidence}%` }} />
+                  </div>
+                  <strong style={{ fontSize: '14px', color: 'var(--accent)' }}>{complaint.aiConfidence?.toFixed(1)}%</strong>
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '4px' }}>Severity Verification</div>
+                <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+                  <div style={{ fontSize: '13px', color: 'var(--text-main)' }}>User Claimed: <strong className="severity">{complaint.severity}</strong></div>
+                  <div style={{ fontSize: '13px', color: 'var(--text-main)' }}>AI Calculated: <strong className="severity" style={{ background: 'var(--accent-light)', color: 'var(--accent)', borderColor: 'var(--accent)' }}>{complaint.aiSeverity}</strong></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
           {/* Action Row */}
           <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
@@ -330,7 +372,6 @@ export default function ComplaintDetailsPage() {
               </>
             )}
           </div>
-        </section>
 
         {/* Assigned Cleanup Team Details Panel */}
         {assignment && (

@@ -27,3 +27,19 @@ export async function apiRequest(path, options = {}) {
   }
 }
 
+export async function multipartRequest(path, formData) {
+  try {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      method: 'POST',
+      body: formData
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: 'Upload failed' }));
+      throw new Error(error.error || 'Upload failed');
+    }
+    return response.json();
+  } catch (err) {
+    throw err;
+  }
+}
+

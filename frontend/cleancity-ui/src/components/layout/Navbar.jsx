@@ -1,24 +1,54 @@
 import { useState, useEffect, useMemo } from 'react';
-import { LogOut, Sparkles, Bell } from 'lucide-react';
+import { LogOut, Sparkles, Bell, Sun, Moon } from 'lucide-react';
 import useAuth from '../../hooks/useAuth.js';
-import { getOfflineComplaints } from '../../utils/offlineStore.js';
+import { complaintApi } from '../../api/complaintApi.js';
+import { Client } from '@stomp/stompjs';
+import SockJS from 'sockjs-client/dist/sockjs';
 
 export default function Navbar() {
   const { user, setUser } = useAuth();
   const [showDropdown, setShowDropdown] = useState(false);
-  const [updateTrigger, setUpdateTrigger] = useState(0);
+  const [complaints, setComplaints] = useState([]);
+  const [theme, setTheme] = useState(() => localStorage.getItem("cleancity-theme") || "light");
 
-  // Sync state when local storage updates occur anywhere in the app
+  const toggleTheme = () => {
+    const nextTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(nextTheme);
+    localStorage.setItem('cleancity-theme', nextTheme);
+    document.documentElement.setAttribute('data-theme', nextTheme);
+  };
+
+  // Load complaints and subscribe to WebSocket updates
   useEffect(() => {
-    const handleUpdate = () => setUpdateTrigger(prev => prev + 1);
-    window.addEventListener('cleancity-updated', handleUpdate);
-    return () => window.removeEventListener('cleancity-updated', handleUpdate);
-  }, []);
+    if (!user) return;
+
+    complaintApi.all().then(setComplaints).catch(err => console.warn('Navbar failed to load complaints:', err.message));
+
+    const client = new Client({
+      webSocketFactory: () => new SockJS('http://localhost:8080/ws'),
+      onConnect: () => {
+        client.subscribe('/topic/complaints', (message) => {
+          const updatedComplaint = JSON.parse(message.body);
+          setComplaints(prev => {
+            const exists = prev.find(c => c.id === updatedComplaint.id);
+            if (exists) {
+              return prev.map(c => c.id === updatedComplaint.id ? updatedComplaint : c);
+            } else {
+              return [...prev, updatedComplaint];
+            }
+          });
+        });
+      }
+    });
+    client.activate();
+
+    return () => {
+      client.deactivate();
+    };
+  }, [user]);
 
   const notifications = useMemo(() => {
-    if (!user) return [];
-
-    const complaints = getOfflineComplaints();
+    if (!user || complaints.length === 0) return [];
     const alerts = [];
 
     if (user.role === 'MANAGER') {
@@ -36,8 +66,7 @@ export default function Navbar() {
         }
       });
     } else {
-      // Citizen: only show for their own complaints
-      const myComplaints = complaints.filter(c => c.citizenName === user.name || Number(c.userId) === Number(user.id));
+      const myComplaints = complaints.filter(c => Number(c.userId) === Number(user.id));
       myComplaints.forEach(c => {
         if (c.status === 'ASSIGNED' || c.status === 'IN_PROGRESS') {
           alerts.push({
@@ -54,7 +83,7 @@ export default function Navbar() {
     }
 
     return alerts.reverse(); // Newest first
-  }, [user, updateTrigger]);
+  }, [user, complaints]);
 
   return (
     <header className="navbar" style={{ position: 'relative' }}>
@@ -63,9 +92,19 @@ export default function Navbar() {
         <span>CleanCity Pune</span>
       </div>
       <div className="nav-user" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        {/* Theme Toggle Button */}
+        <button 
+          className="icon-button" 
+          title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} 
+          onClick={toggleTheme}
+          style={{ display: 'grid', placeItems: 'center' }}
+        >
+          {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+        </button>
+
         {user && (
           <div style={{ position: 'relative', cursor: 'pointer', display: 'flex', alignItems: 'center' }} onClick={() => setShowDropdown(!showDropdown)}>
-            <Bell size={20} color={notifications.length > 0 ? '#0f766e' : '#64748b'} />
+            <Bell size={20} color={notifications.length > 0 ? 'var(--primary)' : 'var(--text-muted)'} />
             {notifications.length > 0 && (
               <span style={{ 
                 position: 'absolute', 
@@ -106,19 +145,19 @@ export default function Navbar() {
           maxHeight: '350px', 
           overflowY: 'auto', 
           zIndex: 1000, 
-          background: '#ffffff', 
+          background: 'var(--bg-surface)', 
           borderRadius: '12px',
-          boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)', 
-          border: '1px solid #e2e8f0',
+          boxShadow: 'var(--shadow-lg)', 
+          border: '1px solid var(--border-color)',
           padding: '16px',
           display: 'grid',
           gap: '12px'
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #f1f5f9', paddingBottom: '8px' }}>
-            <h4 style={{ margin: 0, fontSize: '13px', fontWeight: '800', textTransform: 'uppercase', color: '#64748b' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', paddingBottom: '8px' }}>
+            <h4 style={{ margin: 0, fontSize: '13px', fontWeight: '800', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
               Notifications
             </h4>
-            <span style={{ fontSize: '11px', color: '#64748b', cursor: 'pointer', fontWeight: '700' }} onClick={() => setShowDropdown(false)}>Close</span>
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)', cursor: 'pointer', fontWeight: '700' }} onClick={() => setShowDropdown(false)}>Close</span>
           </div>
           {notifications.length > 0 ? (
             <div style={{ display: 'grid', gap: '8px' }}>
@@ -128,10 +167,10 @@ export default function Navbar() {
                   style={{ 
                     fontSize: '12px', 
                     padding: '10px 12px', 
-                    background: '#f8fafc', 
+                    background: 'var(--bg-app)', 
                     borderRadius: '8px', 
-                    borderLeft: '4px solid #0f766e', 
-                    color: '#334155',
+                    borderLeft: '4px solid var(--primary)', 
+                    color: 'var(--text-main)',
                     lineHeight: '1.4'
                   }}
                 >
@@ -140,7 +179,7 @@ export default function Navbar() {
               ))}
             </div>
           ) : (
-            <div style={{ padding: '20px 0', textAlign: 'center', fontSize: '12px', color: '#94a3b8', fontStyle: 'italic' }}>
+            <div style={{ padding: '20px 0', textAlign: 'center', fontSize: '12px', color: 'var(--text-light)', fontStyle: 'italic' }}>
               No new updates or activity notifications.
             </div>
           )}
@@ -149,4 +188,3 @@ export default function Navbar() {
     </header>
   );
 }
-
