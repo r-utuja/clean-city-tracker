@@ -4,9 +4,6 @@
 
 CleanCity Pune is a Data Structures and DBMS project. The heart of it is a priority queue that decides which complaint gets attention first, Dijkstra's algorithm that routes cleanup teams across a Pune road graph, and a normalised MySQL schema that tracks every complaint from report to resolution.
 
-<!-- SCREENSHOTS: add 2–3 images here: manager dashboard (priority queue), route optimisation page, complaint form -->
-<p align="center"><i>Screenshots coming soon</i></p>
-
 ---
 
 ## The problem
@@ -135,6 +132,6 @@ ml-service/              experimental image-triage stub (optional)
 
 Built as a team project. Everyone worked across the backend, frontend and database.
 
-## Status
+## License
 
-Frontend builds cleanly. Backend and database setup not re-verified recently.
+MIT. See [LICENSE](LICENSE).
